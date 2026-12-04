@@ -7,7 +7,10 @@ class TestCoupon(unittest.TestCase):
         self.assertEqual(discount_percent("WELCOME"), 10)
 
     def test_unknown_gives_no_discount(self):
-        self.assertEqual(discount_percent("NOPE"), 0)
+        with self.assertLogs("shop.coupon", level="WARNING") as cm:
+            self.assertEqual(discount_percent("NOPE"), 0)
+        self.assertEqual(len(cm.records), 1)
+        self.assertIn("NOPE", cm.output[0])
 
 
 if __name__ == "__main__":
